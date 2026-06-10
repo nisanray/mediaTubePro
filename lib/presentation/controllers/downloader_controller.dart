@@ -95,10 +95,10 @@ class DownloaderController extends GetxController {
       'detectedAt': DateTime.now().toIso8601String(),
     };
 
-    final duplicateTask = _findTaskByUrl(normalizedUrl);
+    final existingVideo = _findExistingVideo(normalizedUrl);
     String? requestedOutputName;
-    if (duplicateTask != null) {
-      final duplicateChoice = await _promptDuplicateTaskChoice(duplicateTask);
+    if (existingVideo != null) {
+      final duplicateChoice = await _promptDuplicateTaskChoice(existingVideo);
       if (duplicateChoice == _DuplicateTaskChoice.skip) {
         return;
       }
@@ -162,14 +162,18 @@ class DownloaderController extends GetxController {
   }
 
   Future<_DuplicateTaskChoice?> _promptDuplicateTaskChoice(
-    DownloadTask duplicateTask,
+    _ExistingVideoMatch existingVideo,
   ) async {
+    final contextLabel = existingVideo.source == _ExistingVideoSource.queue
+        ? 'already exists in the queue'
+        : 'was downloaded before';
+    final details = existingVideo.task.filename.trim().isEmpty
+        ? existingVideo.task.url
+        : existingVideo.task.filename;
     return Get.dialog<_DuplicateTaskChoice>(
       AlertDialog(
         title: const Text('Video already exists'),
-        content: Text(
-          'A download with this URL already exists in the queue:\n\n${duplicateTask.filename}',
-        ),
+        content: Text('This video $contextLabel:\n\n$details'),
         actions: [
           TextButton(
             onPressed: () => Get.back(result: _DuplicateTaskChoice.skip),
@@ -217,15 +221,102 @@ class DownloaderController extends GetxController {
     );
   }
 
-  DownloadTask? _findTaskByUrl(String url) {
-    final normalized = url.trim();
+  _ExistingVideoMatch? _findExistingVideo(String url) {
+    final normalized = _normalizeUrlForDuplicateCheck(url);
     if (normalized.isEmpty) return null;
+
     for (final task in downloadQueue) {
-      if (task.url.trim() == normalized) {
-        return task;
+      if (_normalizeUrlForDuplicateCheck(task.url) == normalized) {
+        return _ExistingVideoMatch(
+          source: _ExistingVideoSource.queue,
+          task: task,
+        );
       }
     }
+
+    if (Get.isRegistered<HistoryController>()) {
+      final historyController = Get.find<HistoryController>();
+      for (final entry in historyController.historyList) {
+        final historyUrl = (entry['url'] ?? '').toString();
+        if (_normalizeUrlForDuplicateCheck(historyUrl) == normalized) {
+          return _ExistingVideoMatch(
+            source: _ExistingVideoSource.history,
+            task: DownloadTask(
+              id: const Uuid().v4(),
+              url: historyUrl,
+              filename: (entry['title'] ?? '').toString().trim().isEmpty
+                  ? historyUrl
+                  : (entry['title'] ?? '').toString(),
+              channel: (entry['channel'] ?? '').toString().trim().isEmpty
+                  ? null
+                  : (entry['channel'] ?? '').toString(),
+              thumbnail: (entry['thumbnail'] ?? '').toString().trim().isEmpty
+                  ? null
+                  : (entry['thumbnail'] ?? '').toString(),
+              metadata: {
+                'historyTitle': entry['title'],
+                'historyQuality': entry['quality'],
+                'historyFormat': entry['format'],
+              },
+            ),
+          );
+        }
+      }
+    }
+
     return null;
+  }
+
+  String _normalizeUrlForDuplicateCheck(String url) {
+    final raw = url.trim();
+    if (raw.isEmpty) return '';
+
+    final parsed = Uri.tryParse(raw);
+    if (parsed == null) return raw.toLowerCase();
+
+    final host = parsed.host.toLowerCase();
+    final scheme = parsed.scheme.isEmpty
+        ? 'https'
+        : parsed.scheme.toLowerCase();
+
+    if (host.endsWith('youtu.be')) {
+      final videoId = parsed.pathSegments.isNotEmpty
+          ? parsed.pathSegments.first.trim()
+          : '';
+      if (videoId.isNotEmpty) {
+        return 'https://www.youtube.com/watch?v=$videoId';
+      }
+    }
+
+    if (host.contains('youtube.com')) {
+      final segments = parsed.pathSegments
+          .map((segment) => segment.trim())
+          .toList();
+      if (segments.isNotEmpty) {
+        if (segments.first == 'shorts' && segments.length >= 2) {
+          return 'https://www.youtube.com/watch?v=${segments[1]}';
+        }
+        if (segments.first == 'embed' && segments.length >= 2) {
+          return 'https://www.youtube.com/watch?v=${segments[1]}';
+        }
+      }
+
+      final videoId = parsed.queryParameters['v']?.trim() ?? '';
+      if (videoId.isNotEmpty) {
+        return 'https://www.youtube.com/watch?v=$videoId';
+      }
+    }
+
+    final normalizedQuery = Map<String, String>.fromEntries(
+      parsed.queryParameters.entries.toList()
+        ..sort((a, b) => a.key.compareTo(b.key)),
+    );
+    final normalized = parsed.replace(
+      scheme: scheme,
+      host: host,
+      queryParameters: normalizedQuery,
+    );
+    return normalized.toString().trimRight();
   }
 
   void _startDownload(DownloadTask task) {
@@ -895,4 +986,13 @@ class DownloaderController extends GetxController {
     final precision = value >= 100 ? 0 : (value >= 10 ? 1 : 2);
     return '${value.toStringAsFixed(precision)} ${units[index]}';
   }
+}
+
+enum _ExistingVideoSource { queue, history }
+
+class _ExistingVideoMatch {
+  final _ExistingVideoSource source;
+  final DownloadTask task;
+
+  const _ExistingVideoMatch({required this.source, required this.task});
 }
