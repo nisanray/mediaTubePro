@@ -118,6 +118,7 @@ class DownloadRepositoryImpl {
               );
               meta['format'] = ext.isNotEmpty ? ext : meta['format'];
               meta['quality'] = qualityLabel;
+              meta['actualQuality'] = qualityLabel;
               currentTask = currentTask.copyWith(
                 filename: decorated,
                 metadata: meta,

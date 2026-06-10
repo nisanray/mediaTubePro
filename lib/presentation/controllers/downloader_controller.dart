@@ -385,7 +385,10 @@ class DownloaderController extends GetxController {
                   outputFolder,
                   updatedTask.filename,
                 );
-                final quality = (meta['quality'] as String?) ?? qualityLabel;
+                final quality =
+                    (meta['actualQuality'] as String?) ??
+                    (meta['quality'] as String?) ??
+                    qualityLabel;
                 final isAudio =
                     format.toLowerCase() == 'mp3' || quality == 'Audio Only';
 
