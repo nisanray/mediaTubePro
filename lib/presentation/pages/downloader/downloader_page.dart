@@ -198,14 +198,17 @@ class DownloaderPage extends StatelessWidget {
                                   if (action == null) return;
 
                                   if (action is Map<String, List<String>>) {
-                                    final result = await ctrl.clearCancelledTasks(
-                                      deleteFiles: true,
-                                      filesToDelete: action,
-                                    );
+                                    final result = await ctrl
+                                        .clearCancelledTasks(
+                                          deleteFiles: true,
+                                          filesToDelete: action,
+                                        );
 
                                     final cleared = result['clearedTasks'] ?? 0;
-                                    final deletedFiles = result['deletedFiles'] ?? 0;
-                                    final deletedLogs = result['deletedLogs'] ?? 0;
+                                    final deletedFiles =
+                                        result['deletedFiles'] ?? 0;
+                                    final deletedLogs =
+                                        result['deletedLogs'] ?? 0;
 
                                     Get.snackbar(
                                       'Queue',
@@ -223,8 +226,10 @@ class DownloaderPage extends StatelessWidget {
                                   );
 
                                   final cleared = result['clearedTasks'] ?? 0;
-                                  final deletedFiles = result['deletedFiles'] ?? 0;
-                                  final deletedLogs = result['deletedLogs'] ?? 0;
+                                  final deletedFiles =
+                                      result['deletedFiles'] ?? 0;
+                                  final deletedLogs =
+                                      result['deletedLogs'] ?? 0;
 
                                   Get.snackbar(
                                     'Queue',

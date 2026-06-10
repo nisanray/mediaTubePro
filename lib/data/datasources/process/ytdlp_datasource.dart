@@ -24,6 +24,8 @@ class YtDlpDatasource {
     bool extractAudio = false,
     bool singleVideoOnly = true,
     String? outputNameOverride,
+    String? preferredFormat,
+    String? preferredCodec,
   }) async* {
     Process? startedProcess;
     final safeQualityLabel = _sanitizeFilenamePart(
@@ -48,7 +50,14 @@ class YtDlpDatasource {
     if (extractAudio) {
       args.addAll(['-x', '--audio-format', 'mp3', '--audio-quality', '320K']);
     } else {
-      args.addAll(['-f', qualityFormat, '--merge-output-format', 'mkv']);
+      String mergeFormat = 'mp4';
+      final pf = preferredFormat?.toLowerCase() ?? '';
+      if (pf.contains('mkv')) {
+        mergeFormat = 'mkv';
+      } else if (pf.contains('webm')) {
+        mergeFormat = 'webm';
+      }
+      args.addAll(['-f', qualityFormat, '--merge-output-format', mergeFormat]);
     }
 
     if (singleVideoOnly) {
@@ -134,8 +143,10 @@ class YtDlpDatasource {
   Future<void> _terminateProcess(Process process) async {
     final terminated = process.kill(ProcessSignal.sigterm);
     if (terminated) {
-      await process.exitCode.timeout(const Duration(milliseconds: 400),
-          onTimeout: () => -1);
+      await process.exitCode.timeout(
+        const Duration(milliseconds: 400),
+        onTimeout: () => -1,
+      );
       return;
     }
     try {

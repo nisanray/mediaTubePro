@@ -74,14 +74,31 @@ class LogsController extends GetxController {
       return;
     }
 
-    final files = logDir.listSync().whereType<File>().toList()
-      ..sort((a, b) => b.statSync().modified.compareTo(a.statSync().modified));
+    final List<File> files = [];
+    await for (final entity in logDir.list()) {
+      if (entity is File) {
+        files.add(entity);
+      }
+    }
 
-    final visibleFiles = files.take(_visibleFileCount).toList();
+    // Get modification times asynchronously to prevent UI freeze
+    final filesWithMtime = <MapEntry<File, DateTime>>[];
+    for (final file in files) {
+      try {
+        final stat = await file.stat();
+        filesWithMtime.add(MapEntry(file, stat.modified));
+      } catch (_) {
+        filesWithMtime.add(MapEntry(file, DateTime.fromMillisecondsSinceEpoch(0)));
+      }
+    }
+    filesWithMtime.sort((a, b) => b.value.compareTo(a.value));
+    final sortedFiles = filesWithMtime.map((e) => e.key).toList();
+
+    final visibleFiles = sortedFiles.take(_visibleFileCount).toList();
 
     final entries = <LogEntry>[];
     for (final file in visibleFiles) {
-      final lines = await file.readAsLines();
+      final lines = await readTailOfFile(file, 50000);
       final tailLines = lines.length > _maxLinesPerFile
           ? lines.sublist(lines.length - _maxLinesPerFile)
           : lines;
@@ -93,9 +110,40 @@ class LogsController extends GetxController {
     }
 
     logs.assignAll(entries);
-    sourceLabel.value = files.isEmpty
+    sourceLabel.value = sortedFiles.isEmpty
         ? 'No log files found'
         : 'Loaded ${logs.length} lines from ${visibleFiles.length} recent file(s)';
+  }
+
+  Future<List<String>> readTailOfFile(File file, int bytesToRead) async {
+    try {
+      final size = await file.length();
+      if (size <= bytesToRead) {
+        return await file.readAsLines();
+      }
+
+      final raf = await file.open(mode: FileMode.read);
+      try {
+        await raf.setPosition(size - bytesToRead);
+        final buffer = List<int>.filled(bytesToRead, 0);
+        final readBytes = await raf.readInto(buffer);
+        final decoded = utf8.decode(
+          buffer.sublist(0, readBytes),
+          allowMalformed: true,
+        );
+        final lines = decoded.split('\n');
+        // Discard the first line as it is likely partial due to cutting
+        if (lines.isNotEmpty) {
+          lines.removeAt(0);
+        }
+        return lines.where((line) => line.trim().isNotEmpty).toList();
+      } finally {
+        await raf.close();
+      }
+    } catch (e) {
+      print('Error tailing file ${file.path}: $e');
+      return const [];
+    }
   }
 
   static LogEntry parseLogLine(String rawLine, {String? fallbackSource}) {

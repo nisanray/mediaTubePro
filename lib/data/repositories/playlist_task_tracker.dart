@@ -60,7 +60,8 @@ class PlaylistTaskTracker {
     }
 
     final existing = _items[existingIdx];
-    final newFilename = title == 'Resolving...' ? existing.filename : title;
+    final hasAppTag = existing.filename.contains('MediaTube');
+    final newFilename = (title == 'Resolving...' || hasAppTag) ? existing.filename : title;
     final newUrl = (webpageUrl == null || webpageUrl.isEmpty)
         ? existing.url
         : webpageUrl;

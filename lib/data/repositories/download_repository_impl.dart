@@ -31,6 +31,8 @@ class DownloadRepositoryImpl {
     bool extractAudio = false,
     bool singleVideoOnly = true,
     String? outputNameOverride,
+    String? preferredFormat,
+    String? preferredCodec,
   }) async* {
     DownloadTask currentTask = initialTask.copyWith(
       status: DownloadStatus.downloading,
@@ -55,6 +57,8 @@ class DownloadRepositoryImpl {
       extractAudio: extractAudio,
       singleVideoOnly: singleVideoOnly,
       outputNameOverride: outputNameOverride,
+      preferredFormat: preferredFormat,
+      preferredCodec: preferredCodec,
     );
 
     await for (final line in outputStream) {

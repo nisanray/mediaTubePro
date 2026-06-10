@@ -3,19 +3,19 @@
 ## Immediate
 - [x] Add support for single YouTube video downloads
 - [x] Verify the queue handles one video without playlist assumptions
-- [ ] Commit the todo/spec update
-- [ ] Show all playlist videos with their details on double tap while a playlist is downloading
-- [ ] Make sure quality names are saved in output filenames
+- [x] Commit the todo/spec update
+- [x] Show all playlist videos with their details on double tap while a playlist is downloading
+- [x] Make sure quality names are saved in output filenames
 - [ ] Add download screen operations like the 1DM Android app
 - [ ] Check for existing videos before queueing, with 1DM-style options
 
 ## Next TODOs
 - [x] Add fallback when URL detection is unknown (ask Single or Playlist before queueing)
 - [x] Add optional manual override as a per-add action (not always visible in UI)
-- [ ] Add tests for detection edge cases (watch+list, short links, unknown hosts)
+- [x] Add tests for detection edge cases (watch+list, short links, unknown hosts)
 - [ ] Add cancellation race-condition tests for queue state updates
-- [ ] Fix log loading performance: prevent UI not-responding/freezing when opening logs
-- [ ] Add "Delete files too" preview dialog with exact per-download file list before confirm
+- [x] Fix log loading performance: prevent UI not-responding/freezing when opening logs
+- [x] Add "Delete files too" preview dialog with exact per-download file list before confirm
 
 ### Delete-files preview detailed context
 - Current behavior: `Clear Cancelled -> Delete files too` only shows totals after delete (count of files/logs), not exact file names.

@@ -342,9 +342,11 @@ class DownloaderController extends GetxController {
     final qualityMode =
         settingsController?.videoQualityMode.value ??
         'Probing the video quality';
-    final qualityFormat = _resolveQualityFormat(qualityLabel, qualityMode);
+    final preferredCodec = settingsController?.codec.value ?? 'H.264 (Default)';
+    final qualityFormat = _resolveQualityFormat(qualityLabel, qualityMode, preferredCodec);
     final extractAudio = qualityLabel == 'Audio Only';
     final outputNameOverride = task.metadata?['requestedOutputName'] as String?;
+    final preferredFormat = settingsController?.format.value ?? 'MP4 (Most Compatible)';
 
     final sub = repository
         .executeDownload(
@@ -355,6 +357,8 @@ class DownloaderController extends GetxController {
           extractAudio: extractAudio,
           singleVideoOnly: task.singleVideoOnly,
           outputNameOverride: outputNameOverride,
+          preferredFormat: preferredFormat,
+          preferredCodec: preferredCodec,
         )
         .listen(
           (updatedTask) {
@@ -902,9 +906,16 @@ class DownloaderController extends GetxController {
   }
 
   DownloadTask? findTaskById(String taskId) {
-    final idx = downloadQueue.indexWhere((t) => t.id == taskId);
-    if (idx == -1) return null;
-    return downloadQueue[idx];
+    for (final task in downloadQueue) {
+      if (task.id == taskId) return task;
+      final childItems = task.items;
+      if (childItems != null) {
+        for (final child in childItems) {
+          if (child.id == taskId) return child;
+        }
+      }
+    }
+    return null;
   }
 
   void _autoDetectUrlMode(String url) {
@@ -1007,29 +1018,62 @@ class DownloaderController extends GetxController {
     );
   }
 
-  String _resolveQualityFormat(String qualityLabel, String qualityMode) {
+  String _resolveQualityFormat(String qualityLabel, String qualityMode, String codecPreference) {
     final probing = qualityMode == 'Probing the video quality';
 
+    // Parse the codec filter tag
+    String codecFilter = '';
+    final cp = codecPreference.toLowerCase();
+    if (cp.contains('264')) {
+      codecFilter = '[vcodec*=avc]'; // H.264
+    } else if (cp.contains('265') || cp.contains('hevc')) {
+      codecFilter = '[vcodec*=hev]'; // H.265
+    } else if (cp.contains('av1')) {
+      codecFilter = '[vcodec*=av01]'; // AV1
+    }
+
+    String baseFormat = 'bestvideo+bestaudio/best';
     switch (qualityLabel) {
       case 'Best Available (4K/8K)':
-        return probing
+        baseFormat = probing
             ? 'bestvideo+bestaudio/best'
             : 'bestvideo[height<=4320]+bestaudio/best[height<=4320]';
+        break;
       case '1080p Premium':
-        return probing
+        baseFormat = probing
             ? 'bestvideo+bestaudio/best'
             : 'bestvideo[height<=1080]+bestaudio/best[height<=1080]';
+        break;
       case '720p Standard':
-        return probing
+        baseFormat = probing
             ? 'bestvideo+bestaudio/best'
             : 'bestvideo[height<=720]+bestaudio/best[height<=720]';
+        break;
       case 'Audio Only':
         return 'bestaudio/best';
       default:
-        return probing
+        baseFormat = probing
             ? 'bestvideo+bestaudio/best'
             : 'bestvideo+bestaudio/best';
     }
+
+    if (codecFilter.isEmpty) {
+      return baseFormat;
+    }
+
+    // Prepend preferred codec option with fallback to baseFormat
+    if (baseFormat.startsWith('bestvideo')) {
+      final slashIdx = baseFormat.indexOf('/');
+      final videoAudioPart = slashIdx != -1 ? baseFormat.substring(0, slashIdx) : baseFormat;
+      final videoPartEnd = videoAudioPart.indexOf('+bestaudio');
+      if (videoPartEnd != -1) {
+        final videoPart = videoAudioPart.substring(0, videoPartEnd);
+        final preferredPart = '$videoPart$codecFilter+bestaudio';
+        return '$preferredPart/$baseFormat';
+      }
+    }
+
+    return baseFormat;
   }
 
   String _resolveHistorySize(
