@@ -118,22 +118,24 @@ class YtDlpDatasource {
     }
   }
 
-  void cancel({bool forceKill = true}) {
+  Future<void> cancel({bool forceKill = true}) async {
     final process = _process;
     _process = null;
     if (process == null) return;
 
     if (forceKill) {
-      _killProcessTree(process);
+      await _killProcessTree(process);
       return;
     }
 
-    _terminateProcess(process);
+    await _terminateProcess(process);
   }
 
-  void _terminateProcess(Process process) {
+  Future<void> _terminateProcess(Process process) async {
     final terminated = process.kill(ProcessSignal.sigterm);
     if (terminated) {
+      await process.exitCode.timeout(const Duration(milliseconds: 400),
+          onTimeout: () => -1);
       return;
     }
     try {
@@ -141,60 +143,44 @@ class YtDlpDatasource {
     } catch (_) {}
   }
 
-  void _killProcessTree(Process process) {
+  Future<void> _killProcessTree(Process process) async {
     final pid = process.pid;
 
     if (Platform.isWindows) {
-      unawaited(
-        Process.run('taskkill', ['/PID', '$pid', '/T', '/F']).catchError((_) {
-          try {
-            process.kill(ProcessSignal.sigkill);
-          } catch (_) {}
-          return ProcessResult(0, -1, '', '');
-        }),
-      );
+      try {
+        await Process.run('taskkill', ['/PID', '$pid', '/T', '/F']);
+      } catch (_) {
+        try {
+          process.kill(ProcessSignal.sigkill);
+        } catch (_) {}
+      }
       return;
     }
 
     // Unix/macOS: explicitly terminate child processes (e.g. ffmpeg)
     // spawned by yt-dlp before killing the parent process.
-    unawaited(
-      Process.run('pkill', [
-        '-TERM',
-        '-P',
-        '$pid',
-      ]).catchError((_) => ProcessResult(0, -1, '', '')).whenComplete(() {
-        final terminated = process.kill(ProcessSignal.sigterm);
-        if (!terminated) {
-          try {
-            process.kill(ProcessSignal.sigkill);
-          } catch (_) {}
-          return;
-        }
+    try {
+      await Process.run('pkill', ['-TERM', '-P', '$pid']);
+    } catch (_) {}
 
-        unawaited(
-          process.exitCode
-              .timeout(
-                const Duration(milliseconds: 400),
-                onTimeout: () {
-                  unawaited(
-                    Process.run('pkill', [
-                      '-KILL',
-                      '-P',
-                      '$pid',
-                    ]).catchError((_) => ProcessResult(0, -1, '', '')),
-                  );
-                  try {
-                    process.kill(ProcessSignal.sigkill);
-                  } catch (_) {}
-                  return -1;
-                },
-              )
-              .catchError((_) => -1),
-        );
-      }),
-    );
-    return;
+    final terminated = process.kill(ProcessSignal.sigterm);
+    if (!terminated) {
+      try {
+        process.kill(ProcessSignal.sigkill);
+      } catch (_) {}
+      return;
+    }
+
+    try {
+      await process.exitCode.timeout(const Duration(milliseconds: 400));
+    } catch (_) {
+      try {
+        await Process.run('pkill', ['-KILL', '-P', '$pid']);
+      } catch (_) {}
+      try {
+        process.kill(ProcessSignal.sigkill);
+      } catch (_) {}
+    }
   }
 
   String _sanitizeFilenamePart(String value) {

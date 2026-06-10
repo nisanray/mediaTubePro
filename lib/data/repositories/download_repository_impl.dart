@@ -413,8 +413,8 @@ class DownloadRepositoryImpl {
     return '${value.toStringAsFixed(precision)} ${units[index]}';
   }
 
-  void cancelDownload({bool forceKill = true}) {
-    _datasource.cancel(forceKill: forceKill);
+  Future<void> cancelDownload({bool forceKill = true}) async {
+    await _datasource.cancel(forceKill: forceKill);
   }
 
   String _decorateFilename(

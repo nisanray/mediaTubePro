@@ -474,7 +474,7 @@ class DownloaderController extends GetxController {
     }
   }
 
-  void cancelAll() {
+  Future<void> cancelAll() async {
     final settingsController = Get.isRegistered<SettingsController>()
         ? Get.find<SettingsController>()
         : null;
@@ -505,13 +505,13 @@ class DownloaderController extends GetxController {
 
     for (final repo in _taskRepositories.values) {
       try {
-        repo.cancelDownload(forceKill: forceKillOnCancel);
+        await repo.cancelDownload(forceKill: forceKillOnCancel);
       } catch (_) {}
     }
     _taskRepositories.clear();
   }
 
-  void cancelTask(String taskId) {
+  Future<void> cancelTask(String taskId) async {
     final settingsController = Get.isRegistered<SettingsController>()
         ? Get.find<SettingsController>()
         : null;
@@ -530,7 +530,7 @@ class DownloaderController extends GetxController {
 
     final repo = _taskRepositories.remove(taskId);
     try {
-      repo?.cancelDownload(forceKill: forceKillOnCancel);
+      await repo?.cancelDownload(forceKill: forceKillOnCancel);
     } catch (_) {}
 
     final idx = downloadQueue.indexWhere((t) => t.id == taskId);

@@ -9,28 +9,28 @@ class _FakeYtDlpDatasource extends YtDlpDatasource {
   int cancelCalls = 0;
 
   @override
-  void cancel({bool forceKill = true}) {
+  Future<void> cancel({bool forceKill = true}) async {
     cancelCalls += 1;
     lastForceKill = forceKill;
   }
 }
 
 void main() {
-  test('cancelDownload forwards forceKill=false to datasource', () {
+  test('cancelDownload forwards forceKill=false to datasource', () async {
     final fakeDatasource = _FakeYtDlpDatasource();
     final repository = DownloadRepositoryImpl(fakeDatasource);
 
-    repository.cancelDownload(forceKill: false);
+    await repository.cancelDownload(forceKill: false);
 
     expect(fakeDatasource.cancelCalls, 1);
     expect(fakeDatasource.lastForceKill, isFalse);
   });
 
-  test('cancelDownload defaults to forceKill=true', () {
+  test('cancelDownload defaults to forceKill=true', () async {
     final fakeDatasource = _FakeYtDlpDatasource();
     final repository = DownloadRepositoryImpl(fakeDatasource);
 
-    repository.cancelDownload();
+    await repository.cancelDownload();
 
     expect(fakeDatasource.cancelCalls, 1);
     expect(fakeDatasource.lastForceKill, isTrue);
