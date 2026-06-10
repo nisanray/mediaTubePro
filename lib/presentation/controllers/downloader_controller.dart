@@ -710,6 +710,66 @@ class DownloaderController extends GetxController {
     };
   }
 
+  /// Returns a preview map of cancelled tasks to their artifact file paths
+  /// and their existence status. Keyed by task id.
+  Future<Map<String, List<Map<String, dynamic>>>>
+  previewCancelledTasksArtifacts(String outputFolder) async {
+    final cancelledTasks = downloadQueue
+        .where((t) => t.status == DownloadStatus.cancelled)
+        .toList();
+
+    final Map<String, List<Map<String, dynamic>>> preview = {};
+
+    for (final task in cancelledTasks) {
+      final list = <Map<String, dynamic>>[];
+
+      final filenames = <String>{};
+      void addFilename(String value) {
+        final trimmed = value.trim();
+        if (trimmed.isEmpty || trimmed == 'Resolving...') return;
+        filenames.add(trimmed);
+      }
+
+      addFilename(task.filename);
+      final items = task.items ?? const <DownloadTask>[];
+      for (final item in items) addFilename(item.filename);
+
+      for (final filename in filenames) {
+        final exact = '$outputFolder\\$filename';
+        final part = '$exact.part';
+        final ytdl = '$exact.ytdl';
+        list.add({
+          'path': exact,
+          'exists': await File(exact).exists(),
+          'type': 'file',
+        });
+        list.add({
+          'path': part,
+          'exists': await File(part).exists(),
+          'type': 'file',
+        });
+        list.add({
+          'path': ytdl,
+          'exists': await File(ytdl).exists(),
+          'type': 'file',
+        });
+      }
+
+      final logPath = task.logPath;
+      if (logPath != null && logPath.isNotEmpty) {
+        list.add({
+          'path': logPath,
+          'exists': await File(logPath).exists(),
+          'type': 'log',
+        });
+      }
+
+      preview[task.id] = list;
+    }
+
+    return preview;
+  }
+
   Future<Map<String, int>> _deleteTaskArtifacts(
     DownloadTask task,
     String outputFolder,

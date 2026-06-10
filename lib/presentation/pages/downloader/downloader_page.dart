@@ -6,10 +6,12 @@ import '../../../core/utils/binary_locator.dart';
 import '../../../core/utils/filename_utils.dart';
 import '../../../domain/entities/download_task.dart';
 import '../../controllers/downloader_controller.dart';
+import '../../controllers/settings_controller.dart';
 // settings_controller import removed; use Settings in sidebar
 import '../../controllers/logs_controller.dart';
 import 'dart:io';
 import '../../widgets/main_right_sidebar.dart';
+import 'widgets/delete_preview_dialog.dart';
 import '../../widgets/shared/mac_button.dart';
 import '../../widgets/shared/mac_text_field.dart';
 
@@ -162,19 +164,67 @@ class DownloaderPage extends StatelessWidget {
 
                                 if (mode == null) return;
 
+                                if (mode == 'delete_files') {
+                                  // Preview files to be deleted
+                                  final settingsController =
+                                      Get.isRegistered<SettingsController>()
+                                      ? Get.find<SettingsController>()
+                                      : null;
+                                  final outputFolder =
+                                      settingsController
+                                          ?.defaultLocation
+                                          .value ??
+                                      r'C:\Users\Public\Downloads\MediaTube';
+
+                                  final preview = await ctrl
+                                      .previewCancelledTasksArtifacts(
+                                        outputFolder,
+                                      );
+
+                                  final titles = <String, String>{};
+                                  for (final t in ctrl.downloadQueue.where(
+                                    (t) => t.status == DownloadStatus.cancelled,
+                                  )) {
+                                    titles[t.id] = t.filename;
+                                  }
+
+                                  final action = await Get.dialog<String?>(
+                                    DeletePreviewDialog(
+                                      preview: preview,
+                                      titles: titles,
+                                    ),
+                                  );
+
+                                  if (action == null) return;
+
+                                  final result = await ctrl.clearCancelledTasks(
+                                    deleteFiles: action == 'delete_files',
+                                  );
+
+                                  final cleared = result['clearedTasks'] ?? 0;
+                                  final deletedFiles =
+                                      result['deletedFiles'] ?? 0;
+                                  final deletedLogs =
+                                      result['deletedLogs'] ?? 0;
+
+                                  Get.snackbar(
+                                    'Queue',
+                                    action == 'delete_files'
+                                        ? 'Cleared $cleared cancelled downloads, deleted $deletedFiles files and $deletedLogs logs'
+                                        : 'Cleared $cleared cancelled downloads from queue',
+                                    snackPosition: SnackPosition.BOTTOM,
+                                  );
+                                  return;
+                                }
+
                                 final result = await ctrl.clearCancelledTasks(
-                                  deleteFiles: mode == 'delete_files',
+                                  deleteFiles: false,
                                 );
                                 final cleared = result['clearedTasks'] ?? 0;
-                                final deletedFiles =
-                                    result['deletedFiles'] ?? 0;
-                                final deletedLogs = result['deletedLogs'] ?? 0;
 
                                 Get.snackbar(
                                   'Queue',
-                                  mode == 'delete_files'
-                                      ? 'Cleared $cleared cancelled downloads, deleted $deletedFiles files and $deletedLogs logs'
-                                      : 'Cleared $cleared cancelled downloads from queue',
+                                  'Cleared $cleared cancelled downloads from queue',
                                   snackPosition: SnackPosition.BOTTOM,
                                 );
                               },
