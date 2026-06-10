@@ -150,6 +150,7 @@ class YtDlpDatasource {
           try {
             process.kill(ProcessSignal.sigkill);
           } catch (_) {}
+          return ProcessResult(0, -1, '', '');
         }),
       );
       return;
@@ -162,7 +163,7 @@ class YtDlpDatasource {
         '-TERM',
         '-P',
         '$pid',
-      ]).catchError((_) {}).whenComplete(() {
+      ]).catchError((_) => ProcessResult(0, -1, '', '')).whenComplete(() {
         final terminated = process.kill(ProcessSignal.sigterm);
         if (!terminated) {
           try {
@@ -181,7 +182,7 @@ class YtDlpDatasource {
                       '-KILL',
                       '-P',
                       '$pid',
-                    ]).catchError((_) {}),
+                    ]).catchError((_) => ProcessResult(0, -1, '', '')),
                   );
                   try {
                     process.kill(ProcessSignal.sigkill);
@@ -189,7 +190,7 @@ class YtDlpDatasource {
                   return -1;
                 },
               )
-              .catchError((_) {}),
+              .catchError((_) => -1),
         );
       }),
     );

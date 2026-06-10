@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 class DeletePreviewDialog extends StatefulWidget {
   final Map<String, List<Map<String, dynamic>>> preview;
@@ -32,7 +31,10 @@ class _DeletePreviewDialogState extends State<DeletePreviewDialog> {
 
   bool _allSelectedFor(String taskId) {
     final list = widget.preview[taskId] ?? [];
-    final paths = list.map((it) => it['path']?.toString() ?? '').where((p) => p.isNotEmpty).toList();
+    final paths = list
+        .map((it) => it['path']?.toString() ?? '')
+        .where((p) => p.isNotEmpty)
+        .toList();
     final selected = _selected[taskId] ?? <String>{};
     return paths.isNotEmpty && selected.length == paths.length;
   }
@@ -61,7 +63,10 @@ class _DeletePreviewDialogState extends State<DeletePreviewDialog> {
                       TextButton(
                         onPressed: () {
                           setState(() {
-                            final allPaths = list.map((it) => it['path']?.toString() ?? '').where((p) => p.isNotEmpty).toList();
+                            final allPaths = list
+                                .map((it) => it['path']?.toString() ?? '')
+                                .where((p) => p.isNotEmpty)
+                                .toList();
                             if (_allSelectedFor(taskId)) {
                               _selected[taskId] = <String>{};
                             } else {
@@ -69,7 +74,11 @@ class _DeletePreviewDialogState extends State<DeletePreviewDialog> {
                             }
                           });
                         },
-                        child: Text(_allSelectedFor(taskId) ? 'Unselect all' : 'Select all'),
+                        child: Text(
+                          _allSelectedFor(taskId)
+                              ? 'Unselect all'
+                              : 'Select all',
+                        ),
                       ),
                     ],
                   ),
