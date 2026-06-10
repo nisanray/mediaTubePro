@@ -188,7 +188,7 @@ class DownloaderPage extends StatelessWidget {
                                     titles[t.id] = t.filename;
                                   }
 
-                                  final action = await Get.dialog<String?>(
+                                  final action = await Get.dialog(
                                     DeletePreviewDialog(
                                       preview: preview,
                                       titles: titles,
@@ -197,19 +197,38 @@ class DownloaderPage extends StatelessWidget {
 
                                   if (action == null) return;
 
+                                  if (action is Map<String, List<String>>) {
+                                    final result = await ctrl.clearCancelledTasks(
+                                      deleteFiles: true,
+                                      filesToDelete: action,
+                                    );
+
+                                    final cleared = result['clearedTasks'] ?? 0;
+                                    final deletedFiles = result['deletedFiles'] ?? 0;
+                                    final deletedLogs = result['deletedLogs'] ?? 0;
+
+                                    Get.snackbar(
+                                      'Queue',
+                                      'Cleared $cleared cancelled downloads, deleted $deletedFiles files and $deletedLogs logs',
+                                      snackPosition: SnackPosition.BOTTOM,
+                                    );
+                                    return;
+                                  }
+
+                                  final actionStr = action as String?;
+                                  if (actionStr == null) return;
+
                                   final result = await ctrl.clearCancelledTasks(
-                                    deleteFiles: action == 'delete_files',
+                                    deleteFiles: actionStr == 'delete_files',
                                   );
 
                                   final cleared = result['clearedTasks'] ?? 0;
-                                  final deletedFiles =
-                                      result['deletedFiles'] ?? 0;
-                                  final deletedLogs =
-                                      result['deletedLogs'] ?? 0;
+                                  final deletedFiles = result['deletedFiles'] ?? 0;
+                                  final deletedLogs = result['deletedLogs'] ?? 0;
 
                                   Get.snackbar(
                                     'Queue',
-                                    action == 'delete_files'
+                                    actionStr == 'delete_files'
                                         ? 'Cleared $cleared cancelled downloads, deleted $deletedFiles files and $deletedLogs logs'
                                         : 'Cleared $cleared cancelled downloads from queue',
                                     snackPosition: SnackPosition.BOTTOM,
@@ -756,7 +775,8 @@ class DownloaderPage extends StatelessWidget {
                     ),
                     onSelected: (value) async {
                       final controller = Get.find<DownloaderController>();
-                      final settingsController = Get.isRegistered<SettingsController>()
+                      final settingsController =
+                          Get.isRegistered<SettingsController>()
                           ? Get.find<SettingsController>()
                           : null;
                       if (value == 'open') {
@@ -771,7 +791,8 @@ class DownloaderPage extends StatelessWidget {
                           snackPosition: SnackPosition.BOTTOM,
                         );
                       } else if (value == 'copy_path') {
-                        final folder = settingsController?.defaultLocation.value ??
+                        final folder =
+                            settingsController?.defaultLocation.value ??
                             r'C:\Users\Public\Downloads\MediaTube';
                         final path = '$folder\\${item.filename}';
                         await Clipboard.setData(ClipboardData(text: path));
@@ -784,16 +805,29 @@ class DownloaderPage extends StatelessWidget {
                         final name = await showDialog<String?>(
                           context: context,
                           builder: (ctx) {
-                            final controller = TextEditingController(text: item.filename);
+                            final controller = TextEditingController(
+                              text: item.filename,
+                            );
                             return AlertDialog(
                               title: const Text('Rename output'),
                               content: TextField(
                                 controller: controller,
-                                decoration: const InputDecoration(hintText: 'New file name'),
+                                decoration: const InputDecoration(
+                                  hintText: 'New file name',
+                                ),
                               ),
                               actions: [
-                                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-                                ElevatedButton(onPressed: () => Navigator.pop(ctx, controller.text.trim()), child: const Text('Rename')),
+                                TextButton(
+                                  onPressed: () => Navigator.pop(ctx),
+                                  child: const Text('Cancel'),
+                                ),
+                                ElevatedButton(
+                                  onPressed: () => Navigator.pop(
+                                    ctx,
+                                    controller.text.trim(),
+                                  ),
+                                  child: const Text('Rename'),
+                                ),
                               ],
                             );
                           },
@@ -805,20 +839,56 @@ class DownloaderPage extends StatelessWidget {
                         final newQuality = await showDialog<String?>(
                           context: context,
                           builder: (ctx) {
-                            final qc = TextEditingController(text: (item.metadata?['selectedQuality'] as String?) ?? '');
+                            final qc = TextEditingController(
+                              text:
+                                  (item.metadata?['selectedQuality']
+                                      as String?) ??
+                                  '',
+                            );
                             return AlertDialog(
                               title: const Text('Change quality'),
                               content: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  TextField(controller: qc, decoration: const InputDecoration(hintText: 'Enter quality label (e.g. 1080p, 720p, Audio Only)')),
+                                  TextField(
+                                    controller: qc,
+                                    decoration: const InputDecoration(
+                                      hintText:
+                                          'Enter quality label (e.g. 1080p, 720p, Audio Only)',
+                                    ),
+                                  ),
                                   const SizedBox(height: 8),
-                                  Wrap(spacing: 8, children: ['Best', '1080p', '720p', '480p', 'Audio Only'].map((preset) => ElevatedButton(onPressed: () => Navigator.pop(ctx, preset), child: Text(preset))).toList()),
+                                  Wrap(
+                                    spacing: 8,
+                                    children:
+                                        [
+                                              'Best',
+                                              '1080p',
+                                              '720p',
+                                              '480p',
+                                              'Audio Only',
+                                            ]
+                                            .map(
+                                              (preset) => ElevatedButton(
+                                                onPressed: () =>
+                                                    Navigator.pop(ctx, preset),
+                                                child: Text(preset),
+                                              ),
+                                            )
+                                            .toList(),
+                                  ),
                                 ],
                               ),
                               actions: [
-                                TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-                                ElevatedButton(onPressed: () => Navigator.pop(ctx, qc.text.trim()), child: const Text('Apply')),
+                                TextButton(
+                                  onPressed: () => Navigator.pop(ctx),
+                                  child: const Text('Cancel'),
+                                ),
+                                ElevatedButton(
+                                  onPressed: () =>
+                                      Navigator.pop(ctx, qc.text.trim()),
+                                  child: const Text('Apply'),
+                                ),
                               ],
                             );
                           },

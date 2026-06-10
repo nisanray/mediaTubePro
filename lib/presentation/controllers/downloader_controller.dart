@@ -675,6 +675,7 @@ class DownloaderController extends GetxController {
 
   Future<Map<String, int>> clearCancelledTasks({
     bool deleteFiles = false,
+    Map<String, List<String>>? filesToDelete,
   }) async {
     final cancelledTasks = downloadQueue
         .where((t) => t.status == DownloadStatus.cancelled)
@@ -691,10 +692,30 @@ class DownloaderController extends GetxController {
           settingsController?.defaultLocation.value ??
           r'C:\Users\Public\Downloads\MediaTube';
 
-      for (final task in cancelledTasks) {
-        final deleteResult = await _deleteTaskArtifacts(task, outputFolder);
-        deletedFiles += deleteResult['files'] ?? 0;
-        deletedLogs += deleteResult['logs'] ?? 0;
+      if (filesToDelete != null && filesToDelete.isNotEmpty) {
+        // delete only explicit paths provided
+        for (final entry in filesToDelete.entries) {
+          final paths = entry.value;
+          for (final p in paths) {
+            try {
+              final f = File(p);
+              if (await f.exists()) {
+                await f.delete();
+                if (p.endsWith('.log')) {
+                  deletedLogs++;
+                } else {
+                  deletedFiles++;
+                }
+              }
+            } catch (_) {}
+          }
+        }
+      } else {
+        for (final task in cancelledTasks) {
+          final deleteResult = await _deleteTaskArtifacts(task, outputFolder);
+          deletedFiles += deleteResult['files'] ?? 0;
+          deletedLogs += deleteResult['logs'] ?? 0;
+        }
       }
     }
 
