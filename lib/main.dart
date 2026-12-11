@@ -5,6 +5,7 @@ import 'core/utils/binary_locator.dart';
 import 'core/theme/app_theme.dart';
 import 'routes/app_pages.dart';
 import 'routes/app_routes.dart';
+import 'presentation/controllers/settings_controller.dart';
 
 void main() async {
   // Ensure bindings are initialized
@@ -32,14 +33,31 @@ class MediaTubeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(
-      // Window title simplified to avoid duplicating 'Pro' in the UI
-      title: 'MediaTube',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      initialRoute: Routes.MAIN,
-      getPages: AppPages.pages,
-      defaultTransition: Transition.fadeIn,
-    );
+    // Ensure SettingsController is registered so we can observe theme changes reactively
+    final settingsController = Get.isRegistered<SettingsController>()
+        ? Get.find<SettingsController>()
+        : Get.put(SettingsController());
+
+    return Obx(() {
+      final selectedTheme = settingsController.theme.value;
+      ThemeMode mode = ThemeMode.system;
+      if (selectedTheme == 'Light (Aqua)') {
+        mode = ThemeMode.light;
+      } else if (selectedTheme == 'Dark (Graphite)') {
+        mode = ThemeMode.dark;
+      }
+
+      return GetMaterialApp(
+        // Window title simplified to avoid duplicating 'Pro' in the UI
+        title: 'MediaTube',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        darkTheme: AppTheme.darkTheme,
+        themeMode: mode,
+        initialRoute: Routes.MAIN,
+        getPages: AppPages.pages,
+        defaultTransition: Transition.fadeIn,
+      );
+    });
   }
 }

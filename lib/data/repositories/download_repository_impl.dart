@@ -359,7 +359,7 @@ class DownloadRepositoryImpl {
           line.startsWith('[FATAL]') ||
           line.startsWith('[BINARY_ERROR]') ||
           line.startsWith('[EXEC_ERROR]')) {
-        final friendly = _friendlyErrorMessage(line);
+        final friendly = _friendlyErrorMessage(line, logPath: logPath);
         currentTask = currentTask.copyWith(
           status: DownloadStatus.error,
           errorDetails: friendly,
@@ -370,20 +370,25 @@ class DownloadRepositoryImpl {
     }
   }
 
-  String _friendlyErrorMessage(String line) {
+  String _friendlyErrorMessage(String line, {String? logPath}) {
+    String message;
     if (line.startsWith('[BINARY_ERROR]')) {
-      return line.replaceFirst('[BINARY_ERROR] ', '');
+      message = line.replaceFirst('[BINARY_ERROR] ', '');
+    } else if (line.startsWith('[EXEC_ERROR]')) {
+      message = line.replaceFirst('[EXEC_ERROR] ', '');
+    } else if (line.startsWith('[FATAL]')) {
+      message = line.replaceFirst('[FATAL] ', '');
+    } else if (line.startsWith('[ERROR]')) {
+      message = line.replaceFirst('[ERROR] ', '');
+    } else {
+      message = 'Download failed. Open the log file for more details.';
     }
-    if (line.startsWith('[EXEC_ERROR]')) {
-      return line.replaceFirst('[EXEC_ERROR] ', '');
+
+    if (logPath != null && logPath.trim().isNotEmpty) {
+      return '$message Log: $logPath';
     }
-    if (line.startsWith('[FATAL]')) {
-      return line.replaceFirst('[FATAL] ', '');
-    }
-    if (line.startsWith('[ERROR]')) {
-      return line.replaceFirst('[ERROR] ', '');
-    }
-    return 'Download failed. Open the log file for more details.';
+
+    return message;
   }
 
   String? _extractSizeFromJson(Map decoded) {

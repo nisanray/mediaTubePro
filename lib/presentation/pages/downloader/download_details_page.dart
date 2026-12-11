@@ -25,14 +25,14 @@ class DownloadDetailsPage extends StatelessWidget {
         backgroundColor: AppColors.surface,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.onSurface),
+          icon: Icon(Icons.arrow_back, color: AppColors.onSurface),
           onPressed: () => Get.back(),
         ),
         title: Obx(() {
           final task = _resolveTask(ctrl, initialTask);
           return Text(
             task != null ? prettyFilename(task.filename) : 'Download Details',
-            style: const TextStyle(color: AppColors.onSurface),
+            style: TextStyle(color: AppColors.onSurface),
           );
         }),
       ),

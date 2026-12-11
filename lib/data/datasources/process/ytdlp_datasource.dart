@@ -89,11 +89,31 @@ class YtDlpDatasource {
           yield '[BINARY_ERROR] yt-dlp was not found at "$ytDlpPath". Open Settings and select a valid yt-dlp executable.';
           return;
         }
+        if (looksLikePath && ytDir.existsSync()) {
+          yield '[BINARY_ERROR] The selected yt-dlp path points to a folder, not an executable: "$ytDlpPath".';
+          return;
+        }
+      }
+
+      if (ffmpegPath.trim().isNotEmpty) {
+        final ffmpegFile = File(ffmpegPath);
+        final ffmpegDir = Directory(ffmpegPath);
+        final looksLikePath =
+            ffmpegPath.contains(Platform.pathSeparator) ||
+            ffmpegPath.contains('/');
+        if (looksLikePath &&
+            !ffmpegFile.existsSync() &&
+            !ffmpegDir.existsSync()) {
+          yield '[BINARY_ERROR] FFmpeg was not found at "$ffmpegPath". Open Settings and select a valid FFmpeg executable or folder.';
+          return;
+        }
       }
 
       final process = await Process.start(ytDlpPath, args);
       startedProcess = process;
       _process = process;
+
+      String? lastDiagnosticLine;
 
       // Merge stdout and stderr into a single stream of lines
       final stream = StreamGroup.merge([
@@ -102,12 +122,22 @@ class YtDlpDatasource {
       ]);
 
       await for (final line in stream) {
+        final trimmed = line.trim();
+        if (trimmed.isNotEmpty &&
+            !trimmed.startsWith('{') &&
+            !trimmed.startsWith('[')) {
+          lastDiagnosticLine = trimmed;
+        }
         yield line;
       }
 
       final exitCode = await process.exitCode;
       if (exitCode != 0) {
-        yield '[EXEC_ERROR] yt-dlp exited with code $exitCode. Check the log file for details or verify your custom yt-dlp/FFmpeg paths.';
+        final detail =
+            (lastDiagnosticLine != null && lastDiagnosticLine!.isNotEmpty)
+            ? ' Last output: $lastDiagnosticLine'
+            : '';
+        yield '[EXEC_ERROR] yt-dlp exited with code $exitCode.$detail Check the log file for details or verify your custom yt-dlp/FFmpeg paths.';
       } else {
         yield '[DONE]';
       }

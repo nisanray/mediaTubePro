@@ -26,13 +26,21 @@ MediaTube Pro is a Flutter app for downloading YouTube-style media with a deskto
 - `lib/core` keeps shared constants, theme, errors, and utilities.
 
 ## Features
-- Queue-based downloads with live progress updates
-- Playlist handling and item-level detail views
-- Download history with filters, search, and per-item metadata
-- Collapsible navigation shell for wider screens
-- Settings for download quality, output folder, concurrency, and notifications
-- Built-in logs page for debugging binary and process issues
-- Local storage for queue and history state
+- **Queue-Based Downloads**: Live progress tracking, speed, and ETA updates with auto-retries.
+- **Playlist Handling**: Interactive detail views with progress and status updates for individual playlist items.
+- **Format & Codec Preferences**: Robust download format selection with fallback H.264/H.265/AV1 codec preferences.
+- **Searchable Download History**: Easily filter and search completed downloads with full metadata.
+- **Dynamic Theme Mode Switching**: Native support for switching between Graphite Dark Mode and Aqua Light Mode.
+- **Log Optimization**: Lightweight, async-buffered tailing viewer loading the last 50KB of system logs.
+- **Filename Preservation**: Custom file tags (`MediaTube`) are preserved without being overwritten by plain title metadata updates.
+- **Live Thumbnails**: High-quality network thumbnail previews for both queue rows and playlist child items.
+- **Binary Path Configurations**: Customizable paths for yt-dlp and FFmpeg integrations from settings.
+
+## Upcoming Features
+- **Queue Scheduling**: Custom scheduling and download timers for tasks.
+- **Speed Limiting**: Bandwidth management and download speed controls.
+- **History Analytics**: Graphical statistics and space-saving download analyzers.
+- **Advanced Overrides**: Command-line overrides and custom argument parsers for power users.
 
 ## File Structure
 ```text

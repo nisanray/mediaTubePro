@@ -49,7 +49,7 @@ class HistoryPage extends StatelessWidget {
                       padding: const EdgeInsets.only(right: 12.0),
                       child: Text(
                         'Showing ${controller.historyList.length} downloads',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           color: AppColors.onSurfaceVariant,
                         ),
@@ -223,14 +223,14 @@ class HistoryPage extends StatelessWidget {
                       horizontal: 16,
                       vertical: 8,
                     ),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: AppColors.surfaceContainerLow,
                       border: Border(
                         bottom: BorderSide(color: AppColors.outlineVariant),
                       ),
                     ),
                     child: Row(
-                      children: const [
+                      children: [
                         SizedBox(
                           width: 80,
                           child: Text(
@@ -310,7 +310,7 @@ class HistoryPage extends StatelessWidget {
                   Expanded(
                     child: Obx(() {
                       if (controller.historyList.isEmpty) {
-                        return const Center(
+                        return Center(
                           child: Text(
                             'No download history yet.',
                             style: TextStyle(color: AppColors.onSurfaceVariant),
@@ -407,7 +407,7 @@ class HistoryPage extends StatelessWidget {
         color: isSuccess
             ? Colors.transparent
             : AppColors.errorContainer.withOpacity(0.18),
-        border: const Border(
+        border: Border(
           bottom: BorderSide(color: AppColors.outlineVariant, width: 0.5),
         ),
       ),
@@ -509,7 +509,7 @@ class HistoryPage extends StatelessWidget {
                               flex: 2,
                               child: Text(
                                 item['channel'],
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.onSurfaceVariant,
                                   fontSize: 11,
                                 ),
@@ -579,7 +579,7 @@ class HistoryPage extends StatelessWidget {
             child: Text(
               _buildQualitySizeText(item, (item['title'] ?? '').toString()),
               textAlign: TextAlign.right,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 color: AppColors.onSurfaceVariant,
               ),
@@ -592,7 +592,7 @@ class HistoryPage extends StatelessWidget {
             child: Text(
               item['date'],
               textAlign: TextAlign.right,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 color: AppColors.onSurfaceVariant,
               ),

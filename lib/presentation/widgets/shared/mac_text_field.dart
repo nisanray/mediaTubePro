@@ -27,10 +27,10 @@ class MacTextField extends StatelessWidget {
       child: TextField(
         controller: controller,
         onChanged: onChanged,
-        style: const TextStyle(fontSize: 13, color: AppColors.onSurface),
+        style: TextStyle(fontSize: 13, color: AppColors.onSurface),
         decoration: InputDecoration(
           hintText: hintText,
-          hintStyle: const TextStyle(
+          hintStyle: TextStyle(
             color: AppColors.onSurfaceVariant,
             fontSize: 13,
           ),

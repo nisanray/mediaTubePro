@@ -465,7 +465,7 @@ class DownloaderController extends GetxController {
           .where((t) => t.status == DownloadStatus.pending)
           .toList();
       if (pending.isEmpty) break;
-      final next = pending.last; // FIFO: start the oldest pending
+      final next = pending.first; // Priority: start the top-most pending task in the queue
 
       // Mark as starting and begin download
       final idx = downloadQueue.indexWhere((t) => t.id == next.id);
@@ -585,12 +585,7 @@ class DownloaderController extends GetxController {
       eta: '--',
     );
 
-    // Exponential backoff before scheduling: min 60s
-    final delaySeconds = (1 << (newCount - 1)) * 2; // 2,4,8,...
-    final capped = delaySeconds > 60 ? 60 : delaySeconds;
-    Future.delayed(Duration(seconds: capped), () {
-      _scheduleNext();
-    });
+    _scheduleNext();
   }
 
   void removeTask(String taskId) {
@@ -877,6 +872,7 @@ class DownloaderController extends GetxController {
     if (idx <= 0) return;
     final task = downloadQueue.removeAt(idx);
     downloadQueue.insert(0, task);
+    _scheduleNext();
   }
 
   void moveTaskToBottom(String taskId) {
@@ -884,6 +880,7 @@ class DownloaderController extends GetxController {
     if (idx == -1 || idx == downloadQueue.length - 1) return;
     final task = downloadQueue.removeAt(idx);
     downloadQueue.add(task);
+    _scheduleNext();
   }
 
   void restartTask(String taskId) {

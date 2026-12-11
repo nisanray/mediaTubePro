@@ -103,8 +103,47 @@ This document summarizes the features and runtime scenarios implemented in the l
 
 ---
 
-## 7) Validation Snapshot
+## 8) Dynamic Theme Mode & Graphite Support
 
-- Analyzer checks passed for updated files after recent changes.
-- Repeated `flutter test` runs reported passing tests (`+4`) during these iterations.
+### Implemented features
+- Refactored `AppColors` from static constants to dynamic color getters based on system theme.
+- Updated `main.dart` and `AppTheme` to bind both Light and Dark themes reactively.
+- Cleared invalid static `const` references across widgets (`main_layout.dart`, `downloader_page.dart`, `history_page.dart`) to support dynamic color lookups.
+
+### Covered scenarios
+- **Theme switch trigger** -> all screens immediately adapt to Graphite Dark Mode or Aqua Light Mode.
+- **Test execution** -> all widget tests run without static const evaluation errors.
+
+---
+
+## 9) Live Thumbnail Preview Rendering
+
+### Implemented features
+- Embedded video and playlist child thumbnail network image rendering.
+- Integrated `_buildThumbnail` helper in `PlaylistItemTile` and `_buildRowThumbnail` in `downloader_page.dart`.
+- Responsive layout constraints for compact viewports to avoid RenderFlex overflows on narrower widths (width < 650px).
+
+### Covered scenarios
+- **Valid thumbnail URL found** -> network image displays.
+- **Invalid URL or missing thumbnail** -> falls back to audio/video default icons.
+- **Narrow screens (width < 650px)** -> progress indicator and speed shift inline; no layout overflows occur.
+
+---
+
+## 10) Help & Documentation Redesign
+
+### Implemented features
+- Completely redesigned the Help & Documentation dialog in `main_layout.dart`.
+- Included scrollable lists of current implemented features and upcoming roadmap features.
+- Styled using private helper `_buildFeatureItem` for visual clarity.
+
+### Covered scenarios
+- **Help icon clicked** -> dialog loads lists of current vs upcoming features.
+
+---
+
+## 11) Validation Snapshot
+
+- All analyzer and compiler checks successfully completed.
+- Full test suite execution (`flutter test`) passes with all 9 tests passing.
 

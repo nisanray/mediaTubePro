@@ -300,7 +300,7 @@ class SettingsPage extends StatelessWidget {
               Obx(
                 () => Text(
                   '${controller.concurrentDownloads.value.toInt()}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: AppColors.primary,
@@ -329,7 +329,7 @@ class SettingsPage extends StatelessWidget {
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
+            children: [
               Text(
                 '1 (Slower)',
                 style: TextStyle(
@@ -403,7 +403,7 @@ class SettingsPage extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppColors.onSurface,
@@ -427,7 +427,7 @@ class SettingsPage extends StatelessWidget {
             ),
             Text(
               subtitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 color: AppColors.onSurfaceVariant,
               ),

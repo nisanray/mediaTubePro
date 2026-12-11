@@ -27,12 +27,12 @@ class MacDropdown extends StatelessWidget {
         child: DropdownButton<String>(
           value: value,
           isExpanded: true,
-          icon: const Icon(
+          icon: Icon(
             Icons.unfold_more,
             size: 16,
             color: AppColors.onSurfaceVariant,
           ),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             color: AppColors.onSurface,
             fontWeight: FontWeight.w400,

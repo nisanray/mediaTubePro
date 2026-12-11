@@ -55,7 +55,7 @@ class MainLayout extends GetView<MainController> {
     return Container(
       height: 56,
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(bottom: BorderSide(color: AppColors.outlineVariant)),
       ),
@@ -112,7 +112,7 @@ class MainLayout extends GetView<MainController> {
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.search,
                             size: 16,
                             color: AppColors.onSurfaceVariant,
@@ -139,7 +139,7 @@ class MainLayout extends GetView<MainController> {
                             () => historyCtrl.searchQuery.value.isNotEmpty
                                 ? GestureDetector(
                                     onTap: () => historyCtrl.setSearchQuery(''),
-                                    child: const Icon(
+                                    child: Icon(
                                       Icons.clear,
                                       size: 16,
                                       color: AppColors.onSurfaceVariant,
@@ -164,13 +164,13 @@ class MainLayout extends GetView<MainController> {
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Row(
-                    children: const [
+                    children: [
                       Icon(
                         Icons.search,
                         size: 16,
                         color: AppColors.onSurfaceVariant,
                       ),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: TextField(
                           decoration: InputDecoration(
@@ -188,7 +188,7 @@ class MainLayout extends GetView<MainController> {
               }),
               const SizedBox(width: 16),
               IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.account_circle_outlined,
                   color: AppColors.onSurfaceVariant,
                 ),
@@ -196,7 +196,7 @@ class MainLayout extends GetView<MainController> {
                 splashRadius: 20,
               ),
               IconButton(
-                icon: const Icon(
+                icon: Icon(
                   Icons.help_outline,
                   color: AppColors.onSurfaceVariant,
                 ),
@@ -205,8 +205,42 @@ class MainLayout extends GetView<MainController> {
                     context: context,
                     builder: (ctx) => AlertDialog(
                       title: const Text('Help & Documentation'),
-                      content: const Text(
-                        'Visit the documentation or open the project README for help.',
+                      content: SizedBox(
+                        width: 480,
+                        child: SingleChildScrollView(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Text(
+                                'Welcome to MediaTube Pro! A premium, native media downloader.',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                              const SizedBox(height: 12),
+                              const Text(
+                                'Current Features:',
+                                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                              ),
+                              const SizedBox(height: 6),
+                              _buildFeatureItem('🚀 High-speed single & playlist downloads via yt-dlp'),
+                              _buildFeatureItem('⚙️ Custom format & codec preferences (H.264/H.265/AV1)'),
+                              _buildFeatureItem('🌓 Dynamic system theme color switching (Graphite & Light)'),
+                              _buildFeatureItem('📄 Lightweight, async-buffered tailing system log viewer'),
+                              _buildFeatureItem('🏷️ Filename preservation tags and item details lookup'),
+                              _buildFeatureItem('🖼️ Live video and playlist child thumbnail preview rendering'),
+                              const SizedBox(height: 16),
+                              const Text(
+                                'Upcoming Roadmap Features:',
+                                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                              ),
+                              const SizedBox(height: 6),
+                              _buildFeatureItem('📅 Queue scheduling & custom download timers'),
+                              _buildFeatureItem('📶 Live download speed limiting and bandwidth shaping'),
+                              _buildFeatureItem('📊 Extended download history statistics and space analyzer'),
+                              _buildFeatureItem('🛠️ Advanced custom command-line overrides for power users'),
+                            ],
+                          ),
+                        ),
                       ),
                       actions: [
                         TextButton(
@@ -233,7 +267,7 @@ class MainLayout extends GetView<MainController> {
         width: collapsed ? 64 : 240,
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeInOut,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.surfaceContainer,
           border: Border(right: BorderSide(color: AppColors.outlineVariant)),
         ),
@@ -286,8 +320,8 @@ class MainLayout extends GetView<MainController> {
               ),
               alignment: Alignment.center,
               child: collapsed
-                  ? const Icon(Icons.star, color: AppColors.primary)
-                  : const Text(
+                  ? Icon(Icons.star, color: AppColors.primary)
+                  : Text(
                       'Upgrade Pro',
                       style: TextStyle(
                         color: AppColors.primary,
@@ -306,7 +340,7 @@ class MainLayout extends GetView<MainController> {
     return Container(
       height: 28,
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surfaceContainerLow,
         border: Border(top: BorderSide(color: AppColors.outlineVariant)),
       ),
@@ -318,20 +352,20 @@ class MainLayout extends GetView<MainController> {
               Container(
                 width: 8,
                 height: 8,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.success,
                   shape: BoxShape.circle,
                 ),
               ),
               const SizedBox(width: 8),
-              const Text(
+              Text(
                 'Ready to download • Connected to 10.0.1.5',
                 style: TextStyle(color: AppColors.secondary, fontSize: 11),
               ),
             ],
           ),
           Row(
-            children: const [
+            children: [
               Text(
                 'System Status',
                 style: TextStyle(
@@ -339,7 +373,7 @@ class MainLayout extends GetView<MainController> {
                   fontSize: 11,
                 ),
               ),
-              SizedBox(width: 16),
+              const SizedBox(width: 16),
               Text(
                 'API Docs',
                 style: TextStyle(
@@ -348,6 +382,24 @@ class MainLayout extends GetView<MainController> {
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFeatureItem(String text) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('• ', style: TextStyle(fontWeight: FontWeight.bold)),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(fontSize: 12),
+            ),
           ),
         ],
       ),

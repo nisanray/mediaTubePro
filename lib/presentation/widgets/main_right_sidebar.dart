@@ -42,7 +42,7 @@ class _MainRightSidebarState extends State<MainRightSidebar> {
   Widget build(BuildContext context) {
     return Container(
       width: 288,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surfaceContainerLowest,
         border: Border(left: BorderSide(color: AppColors.outlineVariant)),
       ),
@@ -52,13 +52,13 @@ class _MainRightSidebarState extends State<MainRightSidebar> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.surfaceContainerLow,
               border: Border(
                 bottom: BorderSide(color: AppColors.outlineVariant),
               ),
             ),
-            child: const Text(
+            child: Text(
               'DEFAULT SETTINGS',
               style: TextStyle(
                 fontSize: 11,
@@ -146,7 +146,7 @@ class _MainRightSidebarState extends State<MainRightSidebar> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Divider(color: AppColors.outlineVariant),
+                Divider(color: AppColors.outlineVariant),
                 const SizedBox(height: 8),
                 _SidebarToggleRow(
                   label: 'Force Audio Only',
@@ -220,15 +220,15 @@ class _MainRightSidebarState extends State<MainRightSidebar> {
       fillColor: AppColors.surfaceContainerLow,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: AppColors.outlineVariant),
+        borderSide: BorderSide(color: AppColors.outlineVariant),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: AppColors.outlineVariant),
+        borderSide: BorderSide(color: AppColors.outlineVariant),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: AppColors.primary),
+        borderSide: BorderSide(color: AppColors.primary),
       ),
     );
   }

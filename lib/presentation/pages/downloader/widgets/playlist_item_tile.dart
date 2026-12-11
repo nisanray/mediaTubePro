@@ -6,6 +6,7 @@ import '../../../../domain/entities/download_task.dart';
 import '../../../controllers/downloader_controller.dart';
 import '../../../../core/theme/spacing.dart';
 import '../../../../core/utils/filename_utils.dart';
+import '../../../../core/theme/app_colors.dart';
 
 class PlaylistItemTile extends StatelessWidget {
   const PlaylistItemTile({super.key, required this.task});
@@ -17,6 +18,11 @@ class PlaylistItemTile extends StatelessWidget {
     final ctrl = Get.isRegistered<DownloaderController>()
         ? Get.find<DownloaderController>()
         : null;
+
+    final isAudio = task.filename.toLowerCase().contains('audio') ||
+        (task.metadata != null &&
+            task.metadata!['quality'] is String &&
+            (task.metadata!['quality'] as String).toLowerCase().contains('audio'));
 
     return Card(
       margin: const EdgeInsets.only(bottom: Spacing.small),
@@ -30,6 +36,7 @@ class PlaylistItemTile extends StatelessWidget {
         },
         child: ListTile(
           dense: true,
+          leading: _buildThumbnail(task.thumbnail, isAudio: isAudio),
           title: Text(
             prettyFilename(task.filename),
             maxLines: 2,
@@ -116,6 +123,47 @@ class PlaylistItemTile extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildThumbnail(String? thumbnailUrl, {bool isAudio = false}) {
+    final hasUrl = thumbnailUrl != null && thumbnailUrl.startsWith('http');
+    return Container(
+      width: 72,
+      height: 40,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: AppColors.outlineVariant, width: 0.5),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: hasUrl
+          ? Image.network(
+              thumbnailUrl,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => _buildFallback(isAudio),
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return const Center(
+                  child: SizedBox(
+                    width: 12,
+                    height: 12,
+                    child: CircularProgressIndicator(strokeWidth: 1.0),
+                  ),
+                );
+              },
+            )
+          : _buildFallback(isAudio),
+    );
+  }
+
+  Widget _buildFallback(bool isAudio) {
+    return Center(
+      child: Icon(
+        isAudio ? Icons.music_note : Icons.play_circle_outline,
+        color: AppColors.onSurfaceVariant.withOpacity(0.5),
+        size: 16,
       ),
     );
   }

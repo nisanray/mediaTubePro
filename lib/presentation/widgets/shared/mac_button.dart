@@ -25,7 +25,7 @@ class MacButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(6),
           side: isPrimary
               ? BorderSide.none
-              : const BorderSide(color: AppColors.outlineVariant),
+              : BorderSide(color: AppColors.outlineVariant),
         ),
         child: InkWell(
           onTap: onPressed,

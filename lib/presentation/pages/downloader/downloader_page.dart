@@ -51,7 +51,7 @@ class DownloaderPage extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.warning_amber_rounded,
                               color: AppColors.error,
                             ),
@@ -59,7 +59,7 @@ class DownloaderPage extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 'Binary setup needs attention. Open Settings and set custom yt-dlp / FFmpeg paths if bundled binaries are not available.',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.onSurface,
                                 ),
                               ),
@@ -378,7 +378,7 @@ class DownloaderPage extends StatelessWidget {
                             }
                             return Text(
                               parts.join(' • '),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 color: AppColors.onSurfaceVariant,
                               ),
@@ -405,9 +405,9 @@ class DownloaderPage extends StatelessWidget {
                                 horizontal: 16,
                                 vertical: 8,
                               ),
-                              decoration: const BoxDecoration(
+                              decoration: BoxDecoration(
                                 color: AppColors.surfaceContainerLow,
-                                borderRadius: BorderRadius.vertical(
+                                borderRadius: const BorderRadius.vertical(
                                   top: Radius.circular(8),
                                 ),
                                 border: Border(
@@ -417,7 +417,7 @@ class DownloaderPage extends StatelessWidget {
                                 ),
                               ),
                               child: Row(
-                                children: const [
+                                children: [
                                   SizedBox(
                                     width: 80,
                                     child: Text(
@@ -545,19 +545,22 @@ class DownloaderPage extends StatelessWidget {
       statusColor = AppColors.onSurfaceVariant;
     }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: isDownloading
-            ? AppColors.primaryContainer.withOpacity(0.05)
-            : Colors.transparent,
-        border: const Border(
-          bottom: BorderSide(color: AppColors.outlineVariant, width: 0.5),
-        ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isCompact = constraints.maxWidth < 650;
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: isDownloading
+                ? AppColors.primaryContainer.withOpacity(0.05)
+                : Colors.transparent,
+            border: Border(
+              bottom: BorderSide(color: AppColors.outlineVariant, width: 0.5),
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
           // Status Icon
           SizedBox(
             width: 80,
@@ -581,6 +584,9 @@ class DownloaderPage extends StatelessWidget {
                   : Icon(statusIcon, color: statusColor, size: 20),
             ),
           ),
+          const SizedBox(width: 8),
+          _buildRowThumbnail(item),
+          const SizedBox(width: 12),
 
           // Filename & Meta
           Expanded(
@@ -599,14 +605,14 @@ class DownloaderPage extends StatelessWidget {
                 if (item.retryCount > 0)
                   Text(
                     'Retries: ${item.retryCount}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       color: AppColors.onSurfaceVariant,
                     ),
                   ),
                 Text(
                   item.url,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.onSurfaceVariant,
                     fontSize: 11,
                   ),
@@ -665,74 +671,121 @@ class DownloaderPage extends StatelessWidget {
                 if (_detectedKindLabel(item) != null)
                   Text(
                     _detectedKindLabel(item)!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.onSurfaceVariant,
                       fontSize: 11,
                     ),
                   ),
+                if (isCompact) ...[
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(2),
+                          child: LinearProgressIndicator(
+                            value: item.progress,
+                            backgroundColor: AppColors.surfaceContainerHighest,
+                            color: isDone ? AppColors.success : AppColors.primary,
+                            minHeight: 4,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        isDone
+                            ? '100%'
+                            : isDownloading
+                                ? '${(item.progress * 100).toInt()}%'
+                                : isCancelled
+                                    ? 'Cancelled'
+                                    : 'Pending',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: isDownloading
+                              ? AppColors.onSurface
+                              : AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (item.speed.isNotEmpty && item.speed != '--') ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      '${item.speed} • ETA: ${item.eta}',
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ],
               ],
             ),
           ),
 
-          // Progress Bar
-          SizedBox(
-            width: 160,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  isDone
-                      ? '100%'
-                      : isDownloading
-                      ? '${(item.progress * 100).toInt()}%'
-                      : isCancelled
-                      ? 'Cancelled'
-                      : 'Pending',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: isDownloading
-                        ? AppColors.onSurface
-                        : AppColors.onSurfaceVariant,
+          if (!isCompact) ...[
+            // Progress Bar
+            SizedBox(
+              width: 160,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    isDone
+                        ? '100%'
+                        : isDownloading
+                        ? '${(item.progress * 100).toInt()}%'
+                        : isCancelled
+                        ? 'Cancelled'
+                        : 'Pending',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: isDownloading
+                          ? AppColors.onSurface
+                          : AppColors.onSurfaceVariant,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                LinearProgressIndicator(
-                  value: item.progress,
-                  backgroundColor: AppColors.surfaceContainerHighest,
-                  color: isDone ? AppColors.success : AppColors.primary,
-                  minHeight: 4,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ],
+                  const SizedBox(height: 4),
+                  LinearProgressIndicator(
+                    value: item.progress,
+                    backgroundColor: AppColors.surfaceContainerHighest,
+                    color: isDone ? AppColors.success : AppColors.primary,
+                    minHeight: 4,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ],
+              ),
             ),
-          ),
 
-          // Speed & ETA
-          SizedBox(
-            width: 140,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  item.speed,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppColors.onSurface,
+            // Speed & ETA
+            SizedBox(
+              width: 140,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    item.speed,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.onSurface,
+                    ),
                   ),
-                ),
-                Text(
-                  item.eta,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppColors.onSurfaceVariant,
+                  Text(
+                    item.eta,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.onSurfaceVariant,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+          ],
 
           // Action Button: quick pause/resume + overflow menu
           SizedBox(
@@ -1143,6 +1196,8 @@ class DownloaderPage extends StatelessWidget {
         ],
       ),
     );
+      },
+    );
   }
 
   String? _detectedKindLabel(DownloadTask item) {
@@ -1153,5 +1208,51 @@ class DownloaderPage extends StatelessWidget {
     final kind = linkDetection['kind']?.toString();
     if (kind == null || kind.isEmpty) return null;
     return kind == 'playlist' ? 'Type: Playlist' : 'Type: Single video';
+  }
+
+  Widget _buildRowThumbnail(DownloadTask item) {
+    final isAudio = item.filename.toLowerCase().contains('audio') ||
+        (item.metadata != null &&
+            item.metadata!['quality'] is String &&
+            (item.metadata!['quality'] as String).toLowerCase().contains('audio'));
+
+    final hasUrl = item.thumbnail != null && item.thumbnail!.startsWith('http');
+    return Container(
+      width: 72,
+      height: 40,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: AppColors.outlineVariant, width: 0.5),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: hasUrl
+          ? Image.network(
+              item.thumbnail!,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => _buildRowFallback(isAudio),
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return const Center(
+                  child: SizedBox(
+                    width: 12,
+                    height: 12,
+                    child: CircularProgressIndicator(strokeWidth: 1.0),
+                  ),
+                );
+              },
+            )
+          : _buildRowFallback(isAudio),
+    );
+  }
+
+  Widget _buildRowFallback(bool isAudio) {
+    return Center(
+      child: Icon(
+        isAudio ? Icons.music_note : Icons.play_circle_outline,
+        color: AppColors.onSurfaceVariant.withOpacity(0.5),
+        size: 16,
+      ),
+    );
   }
 }
